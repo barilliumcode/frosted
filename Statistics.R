@@ -21,7 +21,7 @@ library(tidyr)
 #--------------------------------------------------------------------------------
 # Does the chance of survival differ between feeding groups?
 
-surv<-read.csv("Statistics_survival.csv")
+surv<-read.csv("Statistics_Survival.csv")
 
 # Finding the percent survival 
 survivalTable<-table(surv$Pupation, surv$Treatment)
@@ -68,23 +68,27 @@ rm(df_EF)
 # Does the chance of eclosure differ between feeding groups?
 
 # Finding the percent eclosure 
-# Only looking at 2024 data. Shows eclosed out of one generation
-# These individuals were larvae in 2024 & pupae 2024-2025. eclosed in 2025
+# Only looking at 2024 data. Shows eclosed out of the number pupated
 subsetEclose<- surv[ which(surv$Year == 2024),]
 ecloseTable<-table(subsetEclose$Eclosure, subsetEclose$Treatment)
 ecloseTable
-
-# Total larvae in sundial feeding group = 81
-# Total larvae in large leaf feeding group = 76
+# Eclosed out of hatched
+# A = alive, B = died
+table<- as.table(rbind(c(50, 20), c(145, 151)))
+print(table)
+# Total number of egg hatch = 296
+71+103+74+48
+# Hatches in sundial feeding group = 145
+# Hatches in large leaf feeding group = 151
 # Eclosures in sundial feeding group = 50
 # Eclosures in large leaf feeding group = 20
-50/81 # Sundial eclosure percentage: 62%
-20/76 # Large Leaf eclosure percentage: 26%
-70/157 # Total eclosure percentage: 45%
-
-# Eclosure succes# Eclosure succes# Eclosure success diff4.516129ween feeding groups (OR = 4.516129, X2 = 21.5493, df = 1, p < 0.01)
-# Odds Ratio = 4.516129, CI = 2.289602, 8.907846
-oddsratio(ecloseTable, method = "wald")
+50/145 # Sundial eclosure percentage: 34%
+20/151 # Large Leaf eclosure percentage: 13%
+48*1.6
+20*2.6
+# Eclosure success differed between feeding groups (OR = 20.00, X2 = 21.5493, df = 1, p < 0.01)
+# Odds Ratio = 20.00000, CI = 4.20795, 95.05817
+oddsratio(table, method = "wald")
 
 # X2 contingency test for survival to pupation
 # Observed Frequencies
@@ -93,7 +97,7 @@ names(df_OF)<-c(" ","Lupinus perennis", "Lupinus polyphyllus")
 df_OF[1,1]<- "Eclosed"
 df_OF[2,1]<- "Died"
 df_OF[1,2:3]<-c(50, 20)
-df_OF[2,2:3]<-c(31, 56)
+df_OF[2,2:3]<-c(145, 151)
 head(df_OF)
 # Expected Frequencies
 df_EF<-as.data.frame(matrix(nrow=3, ncol=4))
@@ -101,18 +105,18 @@ names(df_EF)<-c(" ","L. perennis Fed", "L. polyphyllus Fed", "Total")
 df_EF[1,1]<- "Eclosed"
 df_EF[2,1]<- "Didn't Eclose"
 df_EF[3,1]<-"Total"
-df_EF[1,2:4]<-c(36.115, 33.885, 70)
-df_EF[2,2:4]<-c(44.885, 42.115, 87)
-df_EF[3,2:4]<-c(81, 76, 157)
+df_EF[1,2:4]<-c(41.364, 28.636, 70)
+df_EF[2,2:4]<-c(10.636, 7.364, 18)
+df_EF[3,2:4]<-c(52, 36, 88)
 head(df_EF)
-#X2 value = 19.902, df = 1, p < 0.01
+#X2 value = 21.5493, df = 1, p < 0.01
 
 #Graph both mosaic plots together
 par(mfrow=c(1,2))
 mosaicplot(t(survivalTable), col=c("#9bbb59", "#463f3a"), cex.axis=1,
            xlab="Feeding Group", ylab="Proportion Survived", 
            main="Odds of Pupation")
-mosaicplot(t(ecloseTable), col=c("#9bbb59", "#463f3a"), cex.axis=1,
+mosaicplot(t(table), col=c("#9bbb59", "#463f3a"), cex.axis=1,
            xlab="Feeding Group", ylab="Proportion Eclosed", 
            main="Odds of Eclosure")
 
@@ -199,7 +203,7 @@ sd(subsetL$Pupated..days.) # 4.02
 rm(subsetS)
 rm(subsetL)
 rm(regress)
-rm(rlm)
+rm(subsetOUT)
 rm(full)
 
 
@@ -232,6 +236,13 @@ ggplot(dailygrowthrate, aes(x=Treatment, y=Daily.growth.rate, fill=Treatment))+
   scale_fill_manual(values=c("#9bbb59", "#277da1"))+
   xlab("Feeding Group")+ylab("Daily Growth Rate (mm/day)")+
   stat_summary(fun=mean, geom="point", shape=20, size=4, color="#CCC", fill="#CCC")
+
+rm(subset1)
+rm(subset2)
+rm(dailygrowthrate)
+rm(se1)
+rm(se2)
+rm(table)
 
 #--------------------------------------------------------------------------------
 # Do frosted elfins preferentially lay eggs on one lupine over the other?
@@ -268,12 +279,10 @@ sd(subsetLayL$Number.Eggs) # 3.65
 # Graphing. 
 ggplot(laydata, aes(x=Location, y=Number.Eggs))+
   geom_boxplot()+
-  scale_fill_manual(values = c("#90be6d", "#277da1"))+
   theme_classic()
   
-# ggplot not working anymore (4/30/26), switched to base R 
-boxplot(laydata$Number.Eggs ~ laydata$Location , 
-        ylab="Eggs Laid")
-
 #Remove environment clutter. 
 rm(laydata)
+rm(df_wide)
+rm(subsetLayS)
+rm(subsetLayL)
